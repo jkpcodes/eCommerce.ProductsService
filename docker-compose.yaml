@@ -1,0 +1,28 @@
+version: "3.8"
+services:
+  mysql-container:
+    image: mysql:latest
+    environment:
+      - MYSQL_ROOT_PASSWORD=my-secret-pw
+    ports:
+      - 3306:3306
+    volumes:
+      - ./mysql-initial-data:/docker-entrypoint-initdb.d
+    networks:
+      - products-microservice-network
+    hostname: mysql-host-productsmicroservice
+
+  products-microservice:
+    image: jkpcodess/ecommerce-products-microservice:v1.0
+    environment:
+      - MYSQL_HOST=mysql-host-productsmicroservice
+      - MYSQL_PASSWORD=my-secret-pw
+    ports:
+      - 8080:8080
+      - 8081:8081
+    networks:
+      - products-microservice-network
+
+networks:
+  products-microservice-network:
+    driver: bridge
