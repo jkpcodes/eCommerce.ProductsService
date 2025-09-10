@@ -51,15 +51,15 @@ public class ProductService : IProductsService
         return addedProduct.ToProductResponse();
     }
 
-    public async Task<bool> DeleteProduct(Guid productId)
+    public async Task<bool> DeleteProduct(Guid productID)
     {
-        var product = await _productsRepository.GetProductById(productId);
+        var product = await _productsRepository.GetProductById(productID);
         if (product == null)
         {
             return false;
         }
 
-        return await _productsRepository.DeleteProduct(productId);
+        return await _productsRepository.DeleteProduct(productID);
     }
 
     public async Task<ProductResponse?> GetProductByCondition(Expression<Func<Product, bool>> condition)
@@ -74,9 +74,9 @@ public class ProductService : IProductsService
         return result.ToProductResponse();
     }
 
-    public async Task<ProductResponse?> GetProductById(Guid productId)
+    public async Task<ProductResponse?> GetProductById(Guid productID)
     {
-        var result = await _productsRepository.GetProductById(productId);
+        var result = await _productsRepository.GetProductById(productID);
         
         if (result == null)
         {
@@ -114,6 +114,18 @@ public class ProductService : IProductsService
         return [..results.Select(prod => prod?.ToProductResponse())];
     }
 
+    public async Task<List<ProductResponse?>> GetProductsByIds(List<Guid> productIDs)
+    {
+        var results = await _productsRepository.GetProductsByIds(productIDs);
+
+        if (results == null)
+        {
+            return new List<ProductResponse?>();
+        }
+
+        return [..results.Select(prod => prod?.ToProductResponse())];
+    }
+
     public async Task<ProductResponse?> UpdateProduct(ProductUpdateRequest productRequest)
     {
         // Validate productRequest
@@ -132,11 +144,11 @@ public class ProductService : IProductsService
         }
 
         // Verify that the product exists
-        var product = await _productsRepository.GetProductById(productRequest.ProductId);
+        var product = await _productsRepository.GetProductById(productRequest.ProductID);
 
         if (product == null)
         {
-            throw new ArgumentException($"Product with ID {productRequest.ProductId} does not exist.");
+            throw new ArgumentException($"Product with ID {productRequest.ProductID} does not exist.");
         }
 
         // Update the product

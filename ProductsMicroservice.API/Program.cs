@@ -47,7 +47,7 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 // Auth
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
 app.UseAuthorization();
 app.UseAuthentication();
 

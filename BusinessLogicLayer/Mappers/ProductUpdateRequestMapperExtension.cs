@@ -9,7 +9,7 @@ public static class ProductUpdateRequestMapperExtension
     {
         return new Product
         {
-            ProductId = request.ProductId,
+            ProductID = request.ProductID,
             ProductName = request.ProductName,
             Category = request.Category.ToString(),
             UnitPrice = request.UnitPrice,

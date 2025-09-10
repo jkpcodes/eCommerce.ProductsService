@@ -1,7 +1,7 @@
 namespace eCommerce.BusinessLogicLayer.DTO;
 
 public record ProductResponse(
-    Guid ProductId,
+    Guid ProductID,
     string ProductName,
     CategoryOption Category,
     double? UnitPrice,

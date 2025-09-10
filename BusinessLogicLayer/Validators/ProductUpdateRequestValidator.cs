@@ -7,7 +7,7 @@ public class ProductUpdateRequestValidator : AbstractValidator<ProductUpdateRequ
 {
     public ProductUpdateRequestValidator()
     {
-        RuleFor(prod => prod.ProductId)
+        RuleFor(prod => prod.ProductID)
             .NotEmpty().WithMessage("Product ID is required.");
 
         RuleFor(prod => prod.ProductName)

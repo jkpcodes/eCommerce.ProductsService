@@ -22,9 +22,9 @@ public class ProductsRepository : IProductsRepository
         return product;
     }
 
-    public async Task<bool> DeleteProduct(Guid productId)
+    public async Task<bool> DeleteProduct(Guid productID)
     {
-        Product? productToDelete = await _context.Products.FirstOrDefaultAsync(prod => prod.ProductId == productId);
+        Product? productToDelete = await _context.Products.FirstOrDefaultAsync(prod => prod.ProductID == productID);
 
         if (productToDelete == null)
         {
@@ -40,9 +40,9 @@ public class ProductsRepository : IProductsRepository
         return await _context.Products.FirstOrDefaultAsync(condition);
     }
 
-    public async Task<Product?> GetProductById(Guid productId)
+    public async Task<Product?> GetProductById(Guid productID)
     {
-        return await _context.Products.SingleOrDefaultAsync(prod => prod.ProductId == productId);
+        return await _context.Products.SingleOrDefaultAsync(prod => prod.ProductID == productID);
     }
 
     public async Task<IEnumerable<Product>> GetProducts()
@@ -55,9 +55,16 @@ public class ProductsRepository : IProductsRepository
         return await _context.Products.Where(condition).ToListAsync();
     }
 
+    public async Task<IEnumerable<Product?>> GetProductsByIds(List<Guid> productIDs)
+    {
+        return await _context.Products
+            .Where(prod => productIDs.Contains(prod.ProductID))
+            .ToListAsync();
+    }
+
     public async Task<Product?> UpdateProduct(Product product)
     {
-        Product? productToUpdate = await _context.Products.FirstOrDefaultAsync(prod => prod.ProductId == product.ProductId);
+        Product? productToUpdate = await _context.Products.FirstOrDefaultAsync(prod => prod.ProductID == product.ProductID);
 
         if (productToUpdate == null)
         {

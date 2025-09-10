@@ -20,7 +20,37 @@ public static class ProductAPIEndpoints
             async (IProductsService productsService, Guid id) =>
         {
             var product = await productsService.GetProductById(id);
+
+            if (product == null)
+            {
+                return Results.NotFound();
+            }
+            
             return Results.Ok(product);
+        });
+
+        app.MapGet("/api/products/search/product-ids",
+            async (IProductsService productsService, string ids) =>
+        {
+            if(string.IsNullOrWhiteSpace(ids))
+            {
+                return Results.BadRequest("No IDs provided.");
+            }
+
+            var productIDs = ids.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(id => Guid.TryParse(id, out var guid) ? guid : (Guid?)null)
+                .Where(guid => guid.HasValue)
+                .Select(guid => guid.Value)
+                .ToList();
+
+            var products = await productsService.GetProductsByIds(productIDs);
+
+            if (products == null || (products.Count != productIDs.Count))
+            {
+                return Results.NotFound();
+            }
+
+            return Results.Ok(products);
         });
 
         app.MapGet("/api/products/search/{searchString}",
@@ -56,7 +86,7 @@ public static class ProductAPIEndpoints
                 return Results.Problem("Failed to add product.");
             }
 
-            return Results.Created($"/api/products/search/product-id/{product.ProductId}", product);
+            return Results.Created($"/api/products/search/product-id/{product.ProductID}", product);
         });
 
         app.MapPut("/api/products", async (IProductsService productsService,

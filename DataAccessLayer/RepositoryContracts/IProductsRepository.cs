@@ -21,9 +21,16 @@ public interface IProductsRepository
     /// <summary>
     /// Retrieves a product by its ID.
     /// </summary>
-    /// <param name="productId"></param>
+    /// <param name="productID"></param>
     /// <returns>The product with the specified ID.</returns>
-    Task<Product?> GetProductById(Guid productId);
+    Task<Product?> GetProductById(Guid productID);
+
+    /// <summary>
+    /// Retrieves products by a list of IDs.
+    /// </summary>
+    /// <param name="productIDs"></param>
+    /// <returns>A collection of products</returns>
+    Task<IEnumerable<Product?>> GetProductsByIds(List<Guid> productIDs);
 
     /// <summary>
     /// Retrieves a product by its condition.
@@ -45,13 +52,13 @@ public interface IProductsRepository
     /// </summary>
     /// <param name="product"></param>
     /// <returns>The updated product.</returns>
-    Task<Product> UpdateProduct(Product product);
+    Task<Product?> UpdateProduct(Product product);
 
     /// <summary>
     /// Deletes a product from the database by its ID.
     /// This method is used to remove a product from the database.
     /// </summary>
-    /// <param name="productId"></param>
+    /// <param name="productID"></param>
     /// <returns>True if the product was successfully deleted; otherwise, false.</returns>
-    Task<bool> DeleteProduct(Guid productId);
+    Task<bool> DeleteProduct(Guid productID);
 }
