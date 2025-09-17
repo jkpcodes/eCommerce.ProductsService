@@ -1,6 +1,7 @@
 using eCommerce.BusinessLogicLayer.ServiceContracts;
 using eCommerce.BusinessLogicLayer.Services;
 using eCommerce.BusinessLogicLayer.Validators;
+using eCommerce.ProductsMicroservice.BusinessLogicLayer.RabbitMQ;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,6 +13,7 @@ public static class DependencyInjection
     {
         services.AddScoped<IProductsService, ProductService>();
         services.AddValidatorsFromAssemblyContaining<ProductAddRequestValidator>();
+        services.AddTransient<IRabbitMQPublisher, RabbitMQPublisher>();
         return services;
     }
 }

@@ -4,9 +4,9 @@ using eCommerce.BusinessLogicLayer.Mappers;
 using eCommerce.BusinessLogicLayer.ServiceContracts;
 using eCommerce.DataAccessLayer.Entities;
 using eCommerce.DataAccessLayer.RepositoryContracts;
+using eCommerce.ProductsMicroservice.BusinessLogicLayer.RabbitMQ;
 using FluentValidation;
 using FluentValidation.Results;
-using MySqlX.XDevAPI.Common;
 
 namespace eCommerce.BusinessLogicLayer.Services;
 
@@ -15,13 +15,16 @@ public class ProductService : IProductsService
     private readonly IValidator<ProductAddRequest> _addProductRequestValidator;
     private readonly IValidator<ProductUpdateRequest> _updateProductRequestValidator;
     private readonly IProductsRepository _productsRepository;
+    private readonly IRabbitMQPublisher _rabbitMQPublisher;
 
     public ProductService(IValidator<ProductAddRequest> addProductRequestValidator,
-        IValidator<ProductUpdateRequest> updateProductRequestValidator, IProductsRepository productsRepository)
+        IValidator<ProductUpdateRequest> updateProductRequestValidator, IProductsRepository productsRepository,
+        IRabbitMQPublisher rabbitMQPublisher)
     {
         _addProductRequestValidator = addProductRequestValidator;
         _updateProductRequestValidator = updateProductRequestValidator;
         _productsRepository = productsRepository;
+        _rabbitMQPublisher = rabbitMQPublisher;
     }
 
     public async Task<ProductResponse?> AddProduct(ProductAddRequest productRequest)
@@ -59,7 +62,23 @@ public class ProductService : IProductsService
             return false;
         }
 
-        return await _productsRepository.DeleteProduct(productID);
+        var result = await _productsRepository.DeleteProduct(productID);
+
+        // Send a message to RabbitMQ about the product deletion
+        if (result)
+        {
+            //string routingKey = "product.delete";
+            var message = new ProductDeleteMessage(productID, product.ProductName);
+            var headers = new Dictionary<string, object>()
+            {
+                { "event", "product.delete" },
+                { "RowCount", 1 }
+            };
+
+            await _rabbitMQPublisher.Publish(headers, message);
+        }
+
+        return result;
     }
 
     public async Task<ProductResponse?> GetProductByCondition(Expression<Func<Product, bool>> condition)
@@ -159,6 +178,17 @@ public class ProductService : IProductsService
             return null;
         }
 
-        return updatedProduct.ToProductResponse();
+        var productResponse = updatedProduct.ToProductResponse();
+
+        // Publish a message to RabbitMQ about the product update
+        var headers = new Dictionary<string, object>()
+        {
+            { "event", "product.update" },
+            { "RowCount", 1 }
+        };
+
+        await _rabbitMQPublisher.Publish<ProductResponse>(headers, productResponse);
+
+        return productResponse;
     }
 }
